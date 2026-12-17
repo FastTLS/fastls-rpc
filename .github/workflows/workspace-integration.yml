@@ -53,8 +53,8 @@ permissions:
 
 env:
   GOWORK: 'off'
-  FETCH_REF: ${{ inputs.fetch_ref || '302cd9bb569a6784b201dc35567be6edfb8c4a00' }}
-  MITM_REF: ${{ inputs.mitm_ref || 'b95a4334aa61ec20a8bf072bfa81a259acf9b1ba' }}
+  FETCH_REF: ${{ inputs.fetch_ref || 'a999fa984f0723b93040f80e45b595a21beb01b0' }}
+  MITM_REF: ${{ inputs.mitm_ref || '388ea85d7d6fe13d91c8b70fa89543cab8bf5192' }}
 
 jobs:
   development-policy:

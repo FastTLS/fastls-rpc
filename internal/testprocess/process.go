@@ -125,10 +125,16 @@ func (p *Process) Logs() string {
 
 func WaitForHTTPStatus(t testing.TB, endpoint string, expected int, process *Process) {
 	t.Helper()
+	// Readiness probes own their connections. Sharing the business client's
+	// pool lets asynchronous response draining race its next dial, leaving an
+	// unused StateNew connection that delays the service's graceful shutdown.
+	transport := &http.Transport{DisableKeepAlives: true}
+	defer transport.CloseIdleConnections()
+	client := &http.Client{Transport: transport, Timeout: 200 * time.Millisecond}
 	var lastStatus int
 	var lastErr error
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); {
-		response, err := http.Get(endpoint)
+		response, err := client.Get(endpoint)
 		if err == nil {
 			response.Body.Close()
 			lastStatus = response.StatusCode

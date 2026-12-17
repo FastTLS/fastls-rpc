@@ -29,7 +29,9 @@ import (
 	"github.com/FastTLS/fastls-rpc/internal/testprocess"
 	"github.com/quic-go/quic-go/http3"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -38,6 +40,41 @@ type h3Reply struct {
 	Status       int                 `json:"status"`
 	HeaderValues map[string][]string `json:"header_values"`
 	Trailers     map[string][]string `json:"trailers"`
+}
+
+func callerCancellation(reply h3Reply, err error) bool {
+	if err != nil {
+		return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
+			status.Code(err) == codes.Canceled || status.Code(err) == codes.DeadlineExceeded
+	}
+	// A server may encode its inherited deadline in the normal RPC envelope
+	// before the client observes its local timer. A nil transport error alone
+	// does not mean the upstream request succeeded.
+	return !reply.OK && (reply.ErrorCode == "cancelled" || reply.ErrorCode == "timeout")
+}
+
+func TestH3CallerCancellationContract(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		reply h3Reply
+		err   error
+		want  bool
+	}{
+		{"context deadline", h3Reply{}, context.DeadlineExceeded, true},
+		{"RPC cancellation", h3Reply{}, status.Error(codes.Canceled, "caller"), true},
+		{"encoded deadline", h3Reply{result: result{ErrorCode: "timeout"}}, nil, true},
+		{"encoded cancellation", h3Reply{result: result{ErrorCode: "cancelled"}}, nil, true},
+		{"successful reply", h3Reply{result: result{OK: true, ErrorCode: "timeout"}}, nil, false},
+		{"unrelated overload", h3Reply{result: result{ErrorCode: "overloaded"}}, nil, false},
+		{"unrelated transport failure", h3Reply{}, io.ErrUnexpectedEOF, false},
+		{"empty reply", h3Reply{}, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := callerCancellation(tc.reply, tc.err); got != tc.want {
+				t.Fatalf("cancellation = %v, want %v", got, tc.want)
+			}
+		})
+	}
 }
 
 func h3Caller(t *testing.T, kind, address string) func(context.Context, map[string]any) (h3Reply, error) {
@@ -313,10 +350,10 @@ func TestServiceExplicitH3AcrossEntries(t *testing.T) {
 						allowed()
 					}
 					ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
-					_, err = call(ctx, map[string]any{"url": url + "/hold", "http_version": "h3"})
+					reply, err := call(ctx, map[string]any{"url": url + "/hold", "http_version": "h3"})
 					cancel()
-					if err == nil {
-						t.Fatal("caller cancellation became success")
+					if !callerCancellation(reply, err) {
+						t.Fatalf("caller cancellation became success or an unrelated failure: %+v %v", reply, err)
 					}
 					for deadline := time.Now().Add(2 * time.Second); cancelled.Load() < beforeCancel+3; {
 						if time.Now().After(deadline) {
