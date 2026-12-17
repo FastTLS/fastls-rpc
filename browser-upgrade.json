@@ -16,5 +16,9 @@
       "profile_id": "edge/159/windows",
       "version": "159.0.4402.55"
     }
+  },
+  "integration_refs": {
+    "fetch_ref": "a999fa984f0723b93040f80e45b595a21beb01b0",
+    "mitm_ref": "388ea85d7d6fe13d91c8b70fa89543cab8bf5192"
   }
 }
