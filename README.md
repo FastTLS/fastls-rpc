@@ -1,6 +1,8 @@
 # fastls-rpc
 
-v0.3.3：固定 imitate v0.1.3，更新 Chrome 158、Edge 158 和 Firefox 160 的 Windows 配置；显式使用 chrome158、edge158、firefox160，既有默认 selector 保持兼容。Go 核心 v0.2.1、profile v0.1.1、ftransport v0.1.2 保持。证据范围与每日维护见 [imitate](https://github.com/FastTLS/imitate/blob/v0.1.3/tools/maintenance/README.md)。下方旧版本说明保留历史范围。
+v0.3.4（2026-12-17）：固定 imitate v0.1.4（`browser-269fba07cce9aef8`），包含 Chrome 159、Edge 159 和 Firefox 162 的 Windows 配置；显式使用 `chrome159`、`edge159`、`firefox162`。Go 核心 v0.2.1、profile v0.1.1、ftransport v0.1.2 及现有地址策略、审计和五秒停机契约保持。正式产物、摘要与来源见 [v0.3.4](https://github.com/FastTLS/fastls-rpc/releases/tag/v0.3.4)，证据范围见 [imitate](https://github.com/FastTLS/imitate/releases/tag/v0.1.4)。下方旧版本段落为历史记录。
+
+历史 v0.3.3：固定 imitate v0.1.3，更新 Chrome 158、Edge 158 和 Firefox 160 的 Windows 配置；显式使用 chrome158、edge158、firefox160，既有默认 selector 保持兼容。Go 核心 v0.2.1、profile v0.1.1、ftransport v0.1.2 保持。证据范围与每日维护见 [imitate](https://github.com/FastTLS/imitate/blob/v0.1.3/tools/maintenance/README.md)。下方旧版本说明保留历史范围。
 
 v0.3.2：固定核心 Go v0.2.1、profile v0.1.1、ftransport/imitate v0.1.2，继承 H3 连接回收修正；现有地址策略、审计和停机契约保持。
 
@@ -10,7 +12,7 @@ v0.3.2：固定核心 Go v0.2.1、profile v0.1.1、ftransport/imitate v0.1.2，�
 
 FastTLS 的 RPC 服务集合，同一仓库提供 JSON-RPC 2.0 和 gRPC 两种接入方式。两种服务共享相同的浏览器/JA3/JA4R 指纹解析，并通过 `fastls` + `ftransport` 发起请求。
 
-> 当前功能版本：`v0.3.2`；正式二进制以 [GitHub Releases](https://github.com/FastTLS/fastls-rpc/releases) 为准。正式产物只在 GitHub Releases 发布；其他软件包、镜像和应用商店不在发布范围内。
+> 当前功能版本：`v0.3.4`；正式二进制以 [GitHub Releases](https://github.com/FastTLS/fastls-rpc/releases) 为准。正式产物只在 GitHub Releases 发布；其他软件包、镜像和应用商店不在发布范围内。
 
 新增 [显式出站 H3](H3.md)：三入口统一 `http_version=h3`、证书校验、可信启动 CA 与地址策略组合；缺省 H1/H2 保持。gRPC 请求新增字段 16，其余字段不变。
 
